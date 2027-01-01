@@ -6,6 +6,8 @@ This repository includes a two-player terminal game, an exact solver, and small 
 
 ## Play
 
+Clone the repository or download its files, then run this command from the project directory:
+
 ```bash
 python3 play.py
 ```
@@ -25,7 +27,7 @@ python3 play.py --attack modular --splits none
 python3 play.py --limit 4 --attack modular --splits even
 ```
 
-`--limit N` means that positive live hands have `1,...,N-1` fingers. In **overshoot**, a tap reaching `N` or higher kills the target. In **modular**, the result is reduced modulo `N`. Splits can be `balanced` (odd hands included), `even` (only equal halves), or `none`. The historically discussed default limit is `5`, where **exactly five kills** in both attack modes.
+`--limit N` means that positive live hands have `1,...,N-1` fingers. In **overshoot**, a tap reaching `N` or higher kills the target. In **modular**, the result is reduced modulo `N`. Splits can be `balanced` (odd hands included), `even` (only equal halves), or `none`. At the default limit of `5`, reaching **exactly five kills** in both attack modes. Overshoot also kills at 6 or higher; modular addition wraps 6 to 1 instead.
 
 ## What the solver found
 
@@ -49,7 +51,7 @@ python3 experiments_three_players.py --target either
 python3 -m unittest discover -s tests -v
 ```
 
-`experiments_limits.py` prints the starting outcome and number of reachable states for each limit. `experiments_three_players.py` checks whether any single player can **guarantee** becoming the last survivor against the other two acting together. That is a deliberately stronger criterion than predicting how three independent people will play; a two-player W/L/D label does not directly describe a three-player game.
+`experiments_limits.py` prints the starting outcome and number of reachable states for each limit. `experiments_three_players.py` checks whether any single player can **guarantee** becoming the last survivor against the other two acting together; it accepts `--splits balanced` (default) or `--splits even`. That is a deliberately stronger criterion than predicting how three independent people will play; a two-player W/L/D label does not directly describe a three-player game.
 
 ## Files
 
@@ -59,4 +61,8 @@ python3 -m unittest discover -s tests -v
 - `experiments_three_players.py`: three-player forced-solo-win experiment.
 - `tests/`: rule and solver checks.
 
-No generated graph files or third-party assets are needed to play.
+This is a small local command-line game, not a hosted web game. No generated graph files, accounts, or third-party assets are needed.
+
+## License
+
+No license has been selected yet. Until the contributors choose one, the source is available to read but no reuse permission is granted by this repository.
