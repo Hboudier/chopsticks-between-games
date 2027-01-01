@@ -6,7 +6,7 @@ This repository includes a two-player terminal game, an exact solver, and small 
 
 ## Play
 
-**Browser:** open `docs/index.html` to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
+**[Play online](https://hboudier.github.io/chopsticks-between-games/)** or open `docs/index.html` locally to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
 
 **Terminal (Python 3.9+):**
 
