@@ -8,7 +8,7 @@ This repository includes a two-player terminal game, an exact solver, and small 
 
 **[Play online](https://hboudier.github.io/chopsticks-between-games/)** or open `docs/index.html` locally to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
 
-Tap one of the active player's living hands, then a highlighted opponent hand to attack. Tap the selected hand again to cancel. A separate split button appears only when splitting is legal. The prominent **Undo** button rewinds one move in local two-player mode or returns to your previous turn against the computer (including undoing a pending computer response).
+Tap one of the active player's living hands, then a highlighted opponent hand to attack. Tap the selected hand again to cancel. To split, tap your sole living hand, then tap your own highlighted empty hand. The empty hand is only selectable if the split is legal under the selected rules. The prominent **Undo** button rewinds one move in local two-player mode or returns to your previous turn against the computer (including undoing a pending computer response).
 
 ### Explore the full graph
 
