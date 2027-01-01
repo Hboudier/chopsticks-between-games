@@ -33,3 +33,24 @@ test('complete outcome and distance recurrences for all browser rules', () => {
     }
   }
 });
+
+test('hand selections and splits reproduce every legal graph edge', () => {
+  for(let limit=2;limit<=10;limit++) for(const modular of [false,true]) for(const splits of ['balanced','even','none']) {
+    const rules={limit,modular,splits}, sol=E.solve(rules);
+    const reachable=E.reachable(sol), seen=new Set(reachable.nodes);
+    assert.equal(seen.size,reachable.nodes.length);
+    assert(seen.has(E.key(E.START)));
+    assert.equal(reachable.edges.length,new Set(reachable.edges.map(e=>e.join('|'))).size);
+    assert.equal(reachable.edges.length,reachable.nodes.reduce((n,k)=>n+sol.graph.get(k).size,0));
+    for(const k of reachable.nodes){
+      const s=E.fromKey(k), legal=sol.graph.get(k), actions=[];
+      for(let i=0;i<2;i++) for(let j=0;j<2;j++) {
+        const a=E.attack(s,i,j,rules);
+        if(a){assert(s[i]>0 && s[2+j]>0 && s[1] && s[3]);actions.push(a);}
+      }
+      const split=E.split(s,rules);if(split)actions.push(split);
+      assert.deepEqual(new Set(actions.map(a=>a.next)),new Set(legal.keys()));
+      for(const a of actions){assert(legal.get(a.next).includes(a.label));assert(seen.has(a.next));}
+    }
+  }
+});

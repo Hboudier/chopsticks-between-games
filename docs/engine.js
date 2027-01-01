@@ -4,26 +4,34 @@
   const START = [1, 1, 1, 1];
   const key = s => s.join(',');
   const fromKey = k => k.split(',').map(Number);
+  // Each attack is validated independently of presentation and hand symmetry.
+  function attack(s, source, target, rules) {
+    if (![0,1].includes(source) || ![0,1].includes(target) || !s[1] || !s[3]) return null;
+    const x=s[source], y=s[2+target];
+    if(!x || !y) return null;
+    const total=x+y, z=rules.modular ? total%rules.limit : total>=rules.limit ? 0 : total;
+    const q=s.slice(2); q[target]=z; q.sort((a,b)=>a-b);
+    return {next:key([...q,...s.slice(0,2)]),label:`Tap ${x} onto ${y} → ${z}`};
+  }
+  function split(s, rules) {
+    const [a,b,c,d]=s;
+    if(a || b<2 || !d || !(rules.splits==='balanced' || rules.splits==='even' && b%2===0)) return null;
+    return {next:key([c,d,Math.floor(b/2),Math.ceil(b/2)]),label:`Split ${b} → ${Math.floor(b/2)} + ${Math.ceil(b/2)}`};
+  }
   function moves(s, rules) {
-    const [a,b,c,d] = s, own = [a,b], opp = [c,d], options = new Map();
+    const [,b,,d] = s, options = new Map();
     if (!b || !d) return options;
     function add(next, label) {
       const k = key(next);
       if (!options.has(k)) options.set(k, []);
       if (!options.get(k).includes(label)) options.get(k).push(label);
     }
-    for (const x of new Set(own)) {
-      if (!x) continue;
-      for (let j=0;j<2;j++) {
-        const y=opp[j]; if(!y) continue;
-        const total=x+y, z=rules.modular ? total%rules.limit : total>=rules.limit ? 0 : total;
-        const q=opp.slice();q[j]=z;q.sort((a,b)=>a-b);
-        add([...q,...own], `Tap ${x} onto ${y} → ${z}`);
-      }
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++) {
+      const action=attack(s,i,j,rules);
+      if(action) add(fromKey(action.next),action.label);
     }
-    if (!a && b>=2 && (rules.splits==='balanced' || rules.splits==='even' && b%2===0)) {
-      add([...opp,Math.floor(b/2),Math.ceil(b/2)],`Split ${b} → ${Math.floor(b/2)} + ${Math.ceil(b/2)}`);
-    }
+    const action=split(s,rules);
+    if(action) add(fromKey(action.next),action.label);
     return options;
   }
   function solve(rules) {
@@ -57,7 +65,18 @@
     const k=key(s), v=solution.values.get(k), desired={W:'L',L:'W',D:'D'}[v.outcome];
     return [...solution.graph.get(k)].filter(([t])=>{const n=solution.values.get(t);return n.outcome===desired && (v.distance===null || n.distance===v.distance-1);});
   }
-  const api={START,key,fromKey,moves,solve,bestMoves};
+  function reachable(solution, start=START) {
+    const initial=key(start), seen=new Set([initial]), queue=[initial], edges=[];
+    for(let i=0;i<queue.length;i++) {
+      const from=queue[i];
+      for(const to of solution.graph.get(from).keys()) {
+        edges.push([from,to]);
+        if(!seen.has(to)) {seen.add(to);queue.push(to);}
+      }
+    }
+    return {nodes:queue,edges};
+  }
+  const api={START,key,fromKey,attack,split,moves,solve,bestMoves,reachable};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Chopsticks=api;
 })(typeof window==='undefined'?globalThis:window);

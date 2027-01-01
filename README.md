@@ -8,6 +8,20 @@ This repository includes a two-player terminal game, an exact solver, and small 
 
 **[Play online](https://hboudier.github.io/chopsticks-between-games/)** or open `docs/index.html` locally to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
 
+Tap one of the active player's living hands, then a highlighted opponent hand to attack. Tap the selected hand again to cancel. A separate split button appears only when splitting is legal. The prominent **Undo** button rewinds one move in local two-player mode or returns to your previous turn against the computer (including undoing a pending computer response).
+
+### Explore the full graph
+
+Select **Explore full graph** to see every position reachable from the usual starting position under the selected rules. A node is written as `a,b | c,d`: the next player's sorted hand pair followed by the other player's pair. This representation identifies positions that differ only by swapping hands or swapping absolute player identities along with the turn.
+
+- Green **W**: the next player can force a win.
+- Red **L**: the next player loses against optimal opposition.
+- Amber **D**: the next player can avoid defeat, and neither player can force a win.
+
+The graph contains every distinct legal successor edge, including cycles. Equivalent physical taps are grouped into a single edge. Drag to pan, pinch or use the zoom buttons to zoom, select a node or use the position selector to inspect every outgoing move, and use **Current position** to recenter on the live game. Exploring the graph never changes your game. Rule changes rebuild the graph automatically.
+
+The browser interface uses native buttons, touch-friendly controls and a responsive layout; no libraries, accounts or installation are required.
+
 **Terminal (Python 3.9+):**
 
 Clone the repository or download its files, then run this command from the project directory:
@@ -63,7 +77,7 @@ python3 -m unittest discover -s tests -v
 - `play.py`: local two-player terminal game with optional hints.
 - `experiments_limits.py`: scan hand limits and four two-player variants.
 - `experiments_three_players.py`: three-player forced-solo-win experiment.
-- `docs/`: browser game and independent JavaScript solver.
+- `docs/`: browser game, independent JavaScript solver, and interactive canvas graph.
 - `tests/`: Python and JavaScript rule and solver checks.
 
 No generated graph files, accounts, or third-party assets are needed. To run the browser solver tests, use `node --test tests/test_engine.js` (Node.js 18+).

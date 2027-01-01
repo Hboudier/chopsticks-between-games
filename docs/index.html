@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chopsticks — between games</title>
   <meta name="description" content="Play the finger-counting game, explore modular rules, and challenge an exact mathematical solver.">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="engine.js"></script><script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="engine.js?v=2"></script><script defer src="graph.js?v=2"></script><script defer src="app.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -19,15 +19,24 @@
   </section>
   <div class="layout">
     <section class="game" aria-label="Game board">
-      <div class="board-heading"><div id="status" role="status" aria-live="polite"></div><span id="turn-count" class="turn-count"></span></div>
+      <div class="board-heading"><div><div id="status" role="status" aria-live="polite">Loading game…</div><span id="turn-count" class="turn-count"></span></div><button id="undo" class="undo" disabled>↶ Undo</button></div>
       <div id="opponent" class="player"></div>
       <div class="versus"><span></span>VS<span></span></div>
       <div id="human" class="player"></div>
-      <div class="actions"><div class="actions-title"><h2>Choose a move</h2><button id="hint" class="secondary">Strategy hint</button></div><p id="hint-text" aria-live="polite"></p><div id="moves" class="moves"></div></div>
-      <div class="bottom"><button id="undo" class="secondary">Undo</button><button id="draw" class="secondary">End as draw</button></div>
+      <div class="actions"><div class="actions-title"><h2 id="instruction">Select your hand</h2><button id="hint" class="secondary">Strategy hint</button></div><p id="hint-text" aria-live="polite"></p><div id="moves" class="moves"></div></div>
+      <div class="bottom"><button id="graph-open" class="secondary">Explore full graph</button><button id="draw" class="secondary">End as draw</button></div>
+      <noscript><p>JavaScript is required to play. Enable JavaScript in your browser and reload.</p></noscript>
     </section>
     <aside><section class="info"><h2>How to play</h2><ol><li>Tap one of your living hands onto an opponent's living hand.</li><li id="rule-text"></li><li id="split-text"></li><li>Eliminate both opposing hands to win.</li></ol><p>Repeated positions are allowed. A game can continue forever; you may end an agreed draw.</p></section><section class="info"><h2>Move history</h2><ol id="history" class="history"></ol></section></aside>
   </div>
+  <section id="graph-panel" class="game graph-panel" hidden aria-label="Full reachable game graph">
+    <div class="graph-header"><div><h2>Full reachable graph</h2><p id="graph-stats" class="graph-stats"></p></div><button id="graph-close" class="secondary">Close</button></div>
+    <div class="graph-legend"><span><i class="swatch w"></i> W · Winning</span><span><i class="swatch l"></i> L · Losing</span><span><i class="swatch d"></i> D · Draw</span></div>
+    <p class="graph-help">Each node shows the player to move's two hands | the other player's two hands. Arrows are legal moves. Drag to pan, pinch or use +/− to zoom, and tap a node to inspect its moves. Outlined nodes mark the current game position.</p>
+    <div class="graph-tools"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="graph-fit">Fit all</button><button id="graph-current">Current position</button></div>
+    <canvas id="graph-canvas" tabindex="0" aria-label="Directed graph. Use arrow keys to pan and plus or minus to zoom.">Canvas is unavailable; use the position selector below.</canvas>
+    <div class="graph-detail"><label>Inspect a position<select id="graph-select"></select></label><p id="graph-outcome" aria-live="polite"></p><ul id="graph-moves"></ul></div>
+  </section>
   <footer>A holiday project inspired by the game we play when we're bored.</footer>
 </main>
 </body></html>
