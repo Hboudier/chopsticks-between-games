@@ -3,6 +3,8 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chopsticks import Rules, START, graph, solve, moves, reachable
+from experiments_limits import reachable as experiment_reachable, solve as experiment_solve
+from experiments_three_players import successors as three_player_moves
 
 
 class ChopsticksTests(unittest.TestCase):
@@ -16,6 +18,27 @@ class ChopsticksTests(unittest.TestCase):
         self.assertIn(((1, 1), (1, 2)), moves(s, Rules(5, True, "balanced")))
         self.assertNotIn(((1, 1), (1, 2)), moves(s, Rules(5, True, "even")))
         self.assertIn(((1, 1), (2, 2)), moves(((0, 4), (1, 1)), Rules(5, True, "even")))
+
+    def test_limit_experiment_agrees_with_main_solver(self):
+        variants = [
+            ("overshoot", False, "balanced"),
+            ("mod_balanced", True, "balanced"),
+            ("mod_split", True, "even"),
+            ("mod_no_split", True, "none"),
+        ]
+        for limit in range(2, 8):
+            for name, modular, splits in variants:
+                with self.subTest(limit=limit, variant=name):
+                    ids, edges = experiment_reachable(limit, name)
+                    fast = experiment_solve(ids, edges)[0]
+                    main = solve(graph(Rules(limit, modular, splits)))[START]
+                    self.assertEqual(fast, {"W": 1, "L": -1, "D": 0}[main])
+
+    def test_three_player_split_options(self):
+        state = ((0, 3), (1, 1), (1, 1), 0)
+        split = ((1, 2), (1, 1), (1, 1), 1)
+        self.assertIn(split, three_player_moves(state, "mod", "either", "balanced"))
+        self.assertNotIn(split, three_player_moves(state, "mod", "either", "even"))
 
     def test_standard_positions_and_outcomes(self):
         cases = [
