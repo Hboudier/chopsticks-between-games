@@ -1,4 +1,4 @@
-"""Search hand limits for forced first-player wins in three Chopsticks variants.
+"""Search hand limits for forced first-player wins in four Chopsticks variants.
 
 N means live counts 1..N-1. Overshoot: an attack reaching N or more kills.
 Modular: attack (x+y) % N, zero kills. Both skip dead hands.
@@ -6,7 +6,7 @@ Overshoot allows balanced split of any lone hand >=2, modular even split
 allows only EVEN lone hands; modular balanced split allows odd hands too, no-split forbids splits.
 Starting hands are (1,1) for each player. Repetition means draw.
 
-Run: python3 chopsticks_limits_balanced.py --max-limit 20
+Run: python3 experiments_limits.py --max-limit 20
 """
 from collections import defaultdict, deque
 import argparse
