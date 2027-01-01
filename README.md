@@ -1,0 +1,62 @@
+# Chopsticks, between games
+
+A small holiday project inspired by the finger-counting game my little sister and I play when we're bored. We wanted to find out which moves are safe, which rules change the strategy, and whether someone can force a win.
+
+This repository includes a two-player terminal game, an exact solver, and small experiments with different hand limits and three players. **Python 3 only; no packages to install.**
+
+## Play
+
+```bash
+python3 play.py
+```
+
+Both players start with one finger on each hand. On a turn, tap one of your living hands onto one of your opponent's living hands. With the default *modulo 5* rule, the target becomes `(attacker + target) % 5`; zero means that hand is out. For example, 3 onto 3 becomes 1. Dead hands cannot tap or be tapped. If both your hands are out, you lose.
+
+When you have one living hand, you may spend your turn splitting it as evenly as possible: `2 → 1+1`, `3 → 1+2`, `4 → 2+2`. Swapping left and right hands is not a move. Positions may repeat indefinitely; an infinite game counts as a draw.
+
+Type a move number to play, `?` for an exact strategy hint, or `q` to stop. The hint describes the current player's outcome against optimal play: **W** (can force a win), **L** (opponent can force a win), or **D** (both can avoid losing). It does not impose a repetition limit on the players.
+
+## Change the rules
+
+```bash
+python3 play.py --attack overshoot --splits balanced
+python3 play.py --attack modular --splits even
+python3 play.py --attack modular --splits none
+python3 play.py --limit 4 --attack modular --splits even
+```
+
+`--limit N` means that positive live hands have `1,...,N-1` fingers. In **overshoot**, a tap reaching `N` or higher kills the target. In **modular**, the result is reduced modulo `N`. Splits can be `balanced` (odd hands included), `even` (only equal halves), or `none`. The historically discussed default limit is `5`, where **exactly five kills** in both attack modes.
+
+## What the solver found
+
+From the usual `(1,1)` versus `(1,1)` start:
+
+| Limit | Overshoot, balanced splits | Modular, balanced splits | Modular, even splits | Modular, no splits |
+| --- | --- | --- | --- | --- |
+| 3 | Draw | Draw | Draw | Second player can force a win |
+| 4 | Draw | Draw | **First player can force a win** | **First player can force a win** |
+| 5 | Draw | Draw | Draw | Draw |
+
+For all four rule combinations, every limit from **5 through 20** was a draw from the start in our search. These are computed results for that finite range, not a proof about all larger limits. Limit 2 is a trivial first-player win in every variant.
+
+The solver explores every legal position and works backward from terminal losses: a position is winning when it can move to a loss, losing when every move gives the opponent a win, and otherwise a draw. Repetition is handled by the remaining draw states, not by an arbitrary turn cutoff.
+
+## Explore further
+
+```bash
+python3 experiments_limits.py --max-limit 20
+python3 experiments_three_players.py --target either
+python3 -m unittest discover -s tests -v
+```
+
+`experiments_limits.py` prints the starting outcome and number of reachable states for each limit. `experiments_three_players.py` checks whether any single player can **guarantee** becoming the last survivor against the other two acting together. That is a deliberately stronger criterion than predicting how three independent people will play; a two-player W/L/D label does not directly describe a three-player game.
+
+## Files
+
+- `chopsticks.py`: reusable rules, move generation, reachability, and exact two-player solver.
+- `play.py`: local two-player terminal game with optional hints.
+- `experiments_limits.py`: scan hand limits and four two-player variants.
+- `experiments_three_players.py`: three-player forced-solo-win experiment.
+- `tests/`: rule and solver checks.
+
+No generated graph files or third-party assets are needed to play.
