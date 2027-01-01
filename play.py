@@ -25,7 +25,11 @@ def main():
             return
         for i, (successor, descriptions) in enumerate(options, 1):
             print(f"  {i}. {' / '.join(descriptions)}  -> opponent {successor[0]}; you {successor[1]}")
-        answer = input(f"Player {player}, choose 1–{len(options)}: ").strip().lower()
+        try:
+            answer = input(f"Player {player}, choose 1–{len(options)}: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGame stopped.")
+            return
         if answer == "q":
             return
         if answer == "?":
