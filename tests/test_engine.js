@@ -54,3 +54,23 @@ test('hand selections and splits reproduce every legal graph edge', () => {
     }
   }
 });
+
+test('all difficulty policies choose legal moves; perfect always preserves exact outcome', () => {
+  const {chooseMove}=require('../docs/opponent.js');
+  const sol=E.solve({limit:5,modular:true,splits:'balanced'});
+  let differing=0;
+  for(const [k,edges] of sol.graph){
+    const s=E.fromKey(k);
+    if(!edges.size){assert.equal(chooseMove(s,sol,E,'perfect'),null);continue;}
+    const best=E.bestMoves(s,sol), optimal=new Set(best.map(([next])=>next));
+    if(best.length<edges.size)differing++;
+    for(const random of [()=>0,()=>.5,()=>.99]){
+      for(const difficulty of ['easy','medium','perfect']){
+        const [next]=chooseMove(s,sol,E,difficulty,random);
+        assert(edges.has(next));
+        if(difficulty==='perfect'||difficulty==='medium'&&random()<.65)assert(optimal.has(next));
+      }
+    }
+  }
+  assert(differing>0);
+});

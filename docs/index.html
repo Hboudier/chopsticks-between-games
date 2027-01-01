@@ -1,42 +1,74 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1e5">
+  <meta name="description" content="A tiny game of fingers and strategy. Play a friend or challenge the computer.">
   <title>Chopsticks — between games</title>
-  <meta name="theme-color" content="#131b2b">
-  <meta name="description" content="Play the finger-counting game, explore modular rules, and challenge an exact mathematical solver.">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="engine.js?v=3"></script><script defer src="graph.js?v=3"></script><script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="engine.js?v=4"></script><script defer src="graph.js?v=4"></script><script defer src="opponent.js?v=4"></script><script defer src="hands.js?v=4"></script><script defer src="app.js?v=4"></script>
 </head>
 <body>
 <main>
-  <header><div><h1>Chopsticks<span>.</span></h1><p>Two hands. One winner.</p></div><a href="https://github.com/Hboudier/chopsticks-between-games" class="source">View source ↗</a></header>
-  <div class="layout">
-    <section class="game" aria-label="Game board">
-      <div class="board-heading"><div><div class="board-meta"><span id="match-rule"></span><span id="turn-count" class="turn-count"></span></div><div id="status" role="status" aria-live="polite">Loading game…</div></div><button id="undo" class="undo" disabled>↶ Undo</button></div>
-      <div id="opponent" class="player"></div>
-      <div class="versus"><span></span><div id="last-action" class="last-action" aria-live="polite">VS</div><span></span></div>
-      <div id="human" class="player"></div>
-      <div class="actions"><div class="actions-title"><h2 id="instruction">Select your hand</h2><button id="hint" class="secondary">Strategy hint</button></div><p id="hint-text" aria-live="polite"></p></div>
-      <div class="bottom"><button id="graph-open" class="secondary">Explore full graph</button><button id="draw" class="secondary">End as draw</button></div>
-      <noscript><p>JavaScript is required to play. Enable JavaScript in your browser and reload.</p></noscript>
-    </section>
-    <aside><section class="info settings-card" aria-label="Game settings"><h2>Game rules</h2><div class="settings">
-    <label>Play against<select id="mode"><option value="computer">Computer</option><option value="local">Another player</option></select></label>
-    <label>Hand limit<select id="limit"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
-    <label>Attack rule<select id="attack"><option value="modular">Modulo</option><option value="overshoot">Overshoot kills</option></select></label>
-    <label>Splitting<select id="splits"><option value="balanced">Balanced</option><option value="even">Even only</option><option value="none">None</option></select></label>
-    <button id="new" class="secondary">New game</button>
-  </div></section><section class="info"><h2>How to play</h2><ol><li>Tap a living hand, then an opposing hand to attack. If splitting is allowed, tap your own empty hand instead.</li><li id="rule-text"></li><li id="split-text"></li><li>Eliminate both opposing hands to win.</li></ol><p>Repeated positions are allowed. Endless play is a draw.</p></section><section class="info"><h2>Move history</h2><ol id="history" class="history"></ol></section></aside>
-  </div>
-  <section id="graph-panel" class="game graph-panel" hidden aria-label="Full reachable game graph">
-    <div class="graph-header"><div><h2>Full reachable graph</h2><p id="graph-stats" class="graph-stats"></p></div><button id="graph-close" class="secondary">Close</button></div>
-    <div class="graph-legend"><span><i class="swatch w"></i> W · Winning</span><span><i class="swatch l"></i> L · Losing</span><span><i class="swatch d"></i> D · Draw</span></div>
-    <p class="graph-help">Each node shows the player to move's two hands | the other player's two hands. Arrows are legal moves. Drag to pan, pinch or use +/− to zoom, and tap a node to inspect its moves. Outlined nodes mark the current game position.</p>
-    <div class="graph-tools"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="graph-fit">Fit all</button><button id="graph-current">Current position</button></div>
-    <canvas id="graph-canvas" tabindex="0" aria-label="Directed graph. Use arrow keys to pan and plus or minus to zoom.">Canvas is unavailable; use the position selector below.</canvas>
-    <div class="graph-detail"><label>Inspect a position<select id="graph-select"></select></label><p id="graph-outcome" aria-live="polite"></p><ul id="graph-moves"></ul></div>
+  <header class="topbar"><button id="brand" class="brand" aria-label="Chopsticks home">chopsticks<span>✳</span></button><button id="sound" class="icon-button" aria-pressed="false" aria-label="Sound off">Sound off</button></header>
+  <noscript><p>JavaScript is required to play. Enable JavaScript in your browser and reload.</p></noscript>
+  <section id="home" class="screen home" aria-label="Home">
+    <div class="hero">
+      <div class="hero-art" aria-hidden="true"><div class="hero-hand mint"><canvas id="hero-one" width="216" height="216"></canvas></div><div class="hero-hand peach"><canvas id="hero-two" width="216" height="216"></canvas></div><span class="hero-star">✦</span></div>
+      <h1>Small game.<br>Big strategy.</h1>
+      <p>Tap, split and outthink your opponent.</p>
+    </div>
+    <div class="home-actions">
+      <button id="play-friend" class="mode-card primary"><span class="mode-icon">✌</span><span><strong>Play a friend</strong><small>Two players, one device</small></span><b>→</b></button>
+      <button id="play-computer" class="mode-card purple"><span class="mode-icon">✳</span><span><strong>Challenge the computer</strong><small>Easy, medium or perfect</small></span><b>→</b></button>
+      <button id="open-lab" class="mode-card neutral"><span class="mode-icon">⌗</span><span><strong>Strategy Lab</strong><small>Explore the entire game graph</small></span><b>→</b></button>
+      <button id="resume" class="text-button" hidden>Resume current match</button>
+    </div>
+    <footer>A holiday project made for the games we play when we're bored. <a href="https://github.com/Hboudier/chopsticks-between-games">Source code ↗</a></footer>
   </section>
-  <footer>A holiday project inspired by the game we play when we're bored.</footer>
+  <section id="setup" class="screen setup" hidden aria-label="Game setup">
+    <button id="setup-back" class="text-button">← Home</button>
+    <h1 id="setup-title">New match</h1>
+    <div class="card">
+      <label>Play against<select id="mode"><option value="computer">Computer</option><option value="local">Another player</option></select></label>
+      <fieldset id="difficulty-group"><legend>Difficulty</legend><div class="difficulty-options">
+        <label><input type="radio" name="difficulty" value="easy"><span>Easy<small>Random moves</small></span></label>
+        <label><input type="radio" name="difficulty" value="medium"><span>Medium<small>Sometimes optimal</small></span></label>
+        <label><input type="radio" name="difficulty" value="perfect" checked><span>Perfect<small>Exact solver</small></span></label>
+      </div></fieldset>
+      <div class="rules"><label>Hand limit<select id="limit"></select></label><label>Attack rule<select id="attack"><option value="modular">Modulo</option><option value="overshoot">Overshoot kills</option></select></label><label>Splitting<select id="splits"><option value="balanced">Balanced</option><option value="even">Even only</option><option value="none">None</option></select></label></div>
+      <label class="check"><input id="haptics" type="checkbox"> Vibration when supported <small id="haptic-note"></small></label>
+      <button id="new" class="big-button">Start match →</button>
+    </div>
+    <details class="how"><summary>How to play</summary><p>Tap your living hand, then an opponent's living hand to add the fingers. Tap your own empty hand instead to split if permitted. Eliminate both opposing hands to win. Endless play is a draw.</p></details>
+  </section>
+  <section id="arena" class="screen arena" hidden aria-label="Game board">
+    <div class="arena-nav"><button id="arena-home" class="text-button">← Menu</button><span id="match-rule" class="rule-pill"></span><button id="undo" class="text-button undo" disabled>↶ Undo</button></div>
+    <div class="board">
+      <div class="board-heading"><div id="status" role="status" aria-live="polite">Your turn</div><span id="turn-count"></span></div>
+      <div id="opponent" class="player"></div>
+      <div class="midline"><span></span><div id="last-action" aria-live="polite">VS</div><span></span></div>
+      <div id="human" class="player"></div>
+      <div class="instruction" id="instruction" aria-live="polite">Select one of your hands</div>
+      <div class="arena-actions"><button id="hint" class="soft" aria-pressed="false">✦ Hint</button><button id="graph-open" class="soft">⌗ Lab</button><button id="draw" class="soft">End draw</button></div>
+      <p id="hint-text" class="hint-text" aria-live="polite"></p>
+      <div id="result" class="result" hidden role="status" aria-live="polite"><div class="result-mark" id="result-mark">✦</div><h2 id="result-title"></h2><p id="result-detail"></p><button id="rematch" class="big-button">Rematch →</button><button id="result-home" class="text-button">Back to menu</button></div>
+    </div>
+    <details class="how history-card"><summary>Move history</summary><ol id="history"></ol></details>
+  </section>
+  <section id="graph-panel" class="screen lab" hidden aria-label="Strategy Lab">
+    <button id="graph-close" class="text-button">← Back</button>
+    <div class="lab-heading"><h1>Strategy Lab<span>.</span></h1><p>Every reachable position, every legal move.</p></div>
+    <div class="card lab-settings"><h2>Explore rules</h2><div class="rules"><label>Hand limit<select id="lab-limit"></select></label><label>Attack rule<select id="lab-attack"><option value="modular">Modulo</option><option value="overshoot">Overshoot kills</option></select></label><label>Splitting<select id="lab-splits"><option value="balanced">Balanced</option><option value="even">Even only</option><option value="none">None</option></select></label></div><button id="lab-match" class="soft" hidden>Use current match rules</button><p id="lab-result"></p></div>
+    <div class="card graph-card"><h2>Full reachable graph</h2><p id="graph-stats" class="graph-stats"></p>
+      <div class="graph-legend"><span><i class="swatch w"></i> W · Winning</span><span><i class="swatch l"></i> L · Losing</span><span><i class="swatch d"></i> D · Draw</span></div>
+      <p class="graph-help">The left pair is the player to move. The right pair is the opponent. Drag to pan, pinch or use +/− to zoom, and tap a position to inspect legal moves.</p>
+      <div class="graph-tools"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="graph-fit">Fit all</button><button id="graph-current">Starting position</button></div>
+      <canvas id="graph-canvas" tabindex="0" aria-label="Directed graph. Use arrow keys to pan and plus or minus to zoom.">Canvas unavailable; use the position selector below.</canvas>
+      <div class="graph-detail"><label>Inspect a position<select id="graph-select"></select></label><p id="graph-outcome" aria-live="polite"></p><ul id="graph-moves"></ul></div>
+    </div>
+    <details class="how"><summary>What do W, L and D mean?</summary><p>W means the next player can force a win, L means the opponent can force a win, and D means neither can force a win against perfect play. Equivalent hand orderings are grouped into one position. Repeated positions are allowed.</p></details>
+  </section>
 </main>
-</body></html>
+</body>
+</html>

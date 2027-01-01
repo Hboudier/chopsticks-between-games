@@ -6,21 +6,25 @@ This repository includes a two-player terminal game, an exact solver, and small 
 
 ## Play
 
-**[Play online](https://hboudier.github.io/chopsticks-between-games/)** or open `docs/index.html` locally to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
+**[Play online](https://hboudier.github.io/chopsticks-between-games/)** or open `docs/index.html` locally. The mobile-first home screen offers local multiplayer, a computer challenge, and a separate Strategy Lab. Setup lets you choose any hand limit from 2 to 10, either attack rule, and all three splitting rules.
 
-Tap one of the active player's living hands, then a highlighted opponent hand to attack. Tap the selected hand again to cancel. To split, tap your sole living hand, then tap your own highlighted empty hand. The empty hand is only selectable if the split is legal under the selected rules. The prominent **Undo** button rewinds one move in local two-player mode or returns to your previous turn against the computer (including undoing a pending computer response).
+- **Easy:** randomly chooses a legal successor.
+- **Medium:** chooses an exact best move 65% of the time, otherwise a random legal successor (which may also be optimal).
+- **Perfect:** always follows the exact solver, winning as fast as possible or delaying a forced loss.
 
-### Explore the full graph
+Tap a living hand, then a highlighted opponent hand to attack; tap your own highlighted empty hand to split. Tap the selected hand again to cancel. Undo rewinds one move in local mode or returns to your previous turn against the computer. The match has animated moves, an end screen and rematch control, optional sound effects, and optional vibration where the device supports it. For finger counts above five, the illustration shows five fingers plus an explicit extra-finger badge; the numeric count is always shown. Reduced-motion preferences are respected.
 
-Select **Explore full graph** to see every position reachable from the usual starting position under the selected rules. A node is written as `a,b | c,d`: the next player's sorted hand pair followed by the other player's pair. This representation identifies positions that differ only by swapping hands or swapping absolute player identities along with the turn.
+### Strategy Lab
+
+Open the Lab from the home screen or during a live match. It shows every position reachable from the usual starting position under the chosen rules. Each node `a,b | c,d` is the next player's sorted hand pair followed by the other player's pair; equivalent physical hand orderings are grouped.
 
 - Green **W**: the next player can force a win.
 - Red **L**: the next player loses against optimal opposition.
-- Amber **D**: the next player can avoid defeat, and neither player can force a win.
+- Amber **D**: neither player can force a win against optimal opposition.
 
-The graph contains every distinct legal successor edge, including cycles. Equivalent physical taps are grouped into a single edge. Drag to pan, pinch or use the zoom buttons to zoom, select a node or use the position selector to inspect every outgoing move, and use **Current position** to recenter on the live game. Exploring the graph never changes your game. Rule changes rebuild the graph automatically.
+Every distinct legal successor edge is included, including cycles. Drag to pan, pinch or use the zoom buttons to zoom, and inspect any node to see its outgoing moves. When opened from the game, the current position is highlighted and the live match pauses; exploring alternative rules does not change it. Return to resume play. The graph and hints always use the exact solver, independent of computer difficulty.
 
-The browser interface uses native buttons, touch-friendly controls and a responsive layout; no libraries, accounts or installation are required.
+The browser game is dependency-free. The optional browser testing workflow runs Chromium and iPhone-emulated WebKit; this is not a physical-device test.
 
 **Terminal (Python 3.9+):**
 
