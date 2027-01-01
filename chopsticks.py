@@ -1,8 +1,8 @@
 """Two-player Chopsticks, with exact win/loss/draw analysis.
 
 Hands are sorted. A state is (current_player_hands, other_player_hands).
-After every move these roles swap, so player identities are not lost: the
-next state is always described from the next player's perspective.
+After every move these roles swap: the next state is described from
+the next player's perspective, independently of absolute player identity.
 """
 from collections import defaultdict, deque
 from dataclasses import dataclass

@@ -17,3 +17,5 @@ jobs:
           python-version: '3.12'
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Run browser solver tests
+        run: node --test tests/test_engine.js

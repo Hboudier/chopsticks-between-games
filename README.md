@@ -2,9 +2,13 @@
 
 A small holiday project inspired by the finger-counting game my little sister and I play when we're bored. We wanted to find out which moves are safe, which rules change the strategy, and whether someone can force a win.
 
-This repository includes a two-player terminal game, an exact solver, and small experiments with different hand limits and three players. **Python 3 only; no packages to install.**
+This repository includes a two-player terminal game, an exact solver, and small experiments with different hand limits and three players. The Python tools and browser game run without third-party dependencies.
 
 ## Play
+
+**Browser:** open `docs/index.html` to play against a friend or the exact solver. Choose the attack rule, split rule and any hand limit from 2 to 10, and request a strategy hint at any time. Changing a rule starts a new game.
+
+**Terminal (Python 3.9+):**
 
 Clone the repository or download its files, then run this command from the project directory:
 
@@ -59,10 +63,11 @@ python3 -m unittest discover -s tests -v
 - `play.py`: local two-player terminal game with optional hints.
 - `experiments_limits.py`: scan hand limits and four two-player variants.
 - `experiments_three_players.py`: three-player forced-solo-win experiment.
-- `tests/`: rule and solver checks.
+- `docs/`: browser game and independent JavaScript solver.
+- `tests/`: Python and JavaScript rule and solver checks.
 
-This is a small local command-line game, not a hosted web game. No generated graph files, accounts, or third-party assets are needed.
+No generated graph files, accounts, or third-party assets are needed. To run the browser solver tests, use `node --test tests/test_engine.js` (Node.js 18+).
 
 ## License
 
-No license has been selected yet. Until the contributors choose one, the source is available to read but no reuse permission is granted by this repository.
+Released under [The Unlicense](LICENSE). Feel free to use, modify, share, or build on this project for any purpose.
